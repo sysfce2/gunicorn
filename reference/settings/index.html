@@ -21,7 +21,7 @@
       
       
       <link rel="icon" href="../../assets/gunicorn.svg">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -29,10 +29,10 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/main.ec1eaa64.min.css">
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
       
         
-        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
       
       
 
@@ -55,7 +55,7 @@
     
       <link rel="stylesheet" href="../../assets/stylesheets/home.css">
     
-    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -2831,6 +2831,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#websocket_max_message_size" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        websocket_max_message_size
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#http_parser" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -4872,7 +4883,7 @@ it is not defined, the default is <code>1</code>.</p>
 <p><strong>Default:</strong> <code>'sync'</code></p>
 <p>The type of workers to use.</p>
 <p>The default class (<code>sync</code>) should handle most "normal" types of
-workloads. You'll want to read :doc:<code>design</code> for information on when
+workloads. You'll want to read <a href="../../design/#worker-types">worker-types</a> for information on when
 you might want to choose one of the other worker classes. Required
 libraries may be installed using setuptools' <code>extras_require</code> feature.</p>
 <p>A string referring to one of the following bundled classes:</p>
@@ -4932,7 +4943,10 @@ restarts to avoid all workers restarting at the same time.</p>
 <h3 id="timeout"><code>timeout</code><a class="headerlink" href="#timeout" title="Permanent link">&para;</a></h3>
 <p><strong>Command line:</strong> <code>-t INT</code>, <code>--timeout INT</code></p>
 <p><strong>Default:</strong> <code>30</code></p>
-<p>Workers silent for more than this many seconds are killed and restarted.</p>
+<p>Workers silent for more than this many seconds are killed and restarted.
+The master checks each worker's heartbeat file; a worker that does not
+update it within this timeout is considered silent. Idle workers keep
+updating their heartbeat while waiting for requests.</p>
 <p>Value is a positive number or 0. Setting it to 0 has the effect of
 infinite timeouts by disabling timeouts for all workers entirely.</p>
 <p>Generally, the default of thirty seconds should suffice. Only set this
@@ -4998,6 +5012,9 @@ installing the uvloop package.</p>
 <li>on: Always run lifespan protocol (fail if unsupported)</li>
 <li>off: Never run lifespan protocol</li>
 </ul>
+<p>In <code>auto</code> and <code>on</code> mode, an app that sends
+<code>lifespan.startup.failed</code> stops gunicorn. With <code>on</code>, any failure
+to complete startup does.</p>
 <p>The lifespan protocol allows ASGI applications to run code at
 startup and shutdown. This is essential for frameworks like
 FastAPI that need to initialize database connections, caches,
@@ -5019,6 +5036,18 @@ need to increase this value.</p>
 <p>This setting only affects the <code>asgi</code> worker type.</p>
 <div class="admonition info">
 <p class="admonition-title">Added in 25.0.0</p>
+</div>
+<h3 id="websocket_max_message_size"><code>websocket_max_message_size</code><a class="headerlink" href="#websocket_max_message_size" title="Permanent link">&para;</a></h3>
+<p><strong>Command line:</strong> <code>--websocket-max-message-size INT</code></p>
+<p><strong>Default:</strong> <code>16777216</code></p>
+<p>Largest WebSocket message, in bytes, the <code>asgi</code> worker accepts.</p>
+<p>ASGI hands the application whole messages, so each message is held in
+memory until its last frame arrives. A frame or a fragmented message
+larger than this closes the connection with code 1009 (message too
+big, RFC 6455 section 7.4.1).</p>
+<p>Set to 0 for no limit.</p>
+<div class="admonition info">
+<p class="admonition-title">Added in 26.3.0</p>
 </div>
 <h3 id="http_parser"><code>http_parser</code><a class="headerlink" href="#http_parser" title="Permanent link">&para;</a></h3>
 <p><strong>Command line:</strong> <code>--http-parser STRING</code></p>
@@ -5130,10 +5159,10 @@ using picohttpparser with SIMD optimizations.</p>
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["content.code.copy", "content.code.annotate", "navigation.instant", "navigation.instant.progress", "navigation.tracking", "navigation.sections", "navigation.tabs", "navigation.tabs.sticky", "navigation.top", "navigation.path", "search.highlight", "search.suggest", "search.share", "toc.follow", "toc.integrate"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["content.code.copy", "content.code.annotate", "navigation.instant", "navigation.instant.progress", "navigation.tracking", "navigation.sections", "navigation.tabs", "navigation.tabs.sticky", "navigation.top", "navigation.path", "search.highlight", "search.suggest", "search.share", "toc.follow", "toc.integrate"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
-      <script src="../../assets/javascripts/bundle.d7400e89.min.js"></script>
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
         <script src="../../assets/javascripts/toc-collapse.js"></script>
       
